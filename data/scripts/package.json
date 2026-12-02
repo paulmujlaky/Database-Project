@@ -1,0 +1,16 @@
+{
+  "name": "baseball-data-collection",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "bun src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.9.0"
+  }
+}
