@@ -13,7 +13,7 @@ export const RAW_DIR = join(DATA_DIR, "raw");
 export const CLEAN_DIR = join(DATA_DIR, "clean");
 
 // Spotrac blocks automated requests, so its pages are saved by hand into this folder.
-export const SPOTRAC_RAW_DIR = join(DATA_DIR, "spotrac", "raw");
+export const SPOTRAC_RAW_DIR = join(RAW_DIR, "spotrac");
 
 export function rawPath(...parts: string[]): string {
 

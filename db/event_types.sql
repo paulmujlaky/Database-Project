@@ -1,0 +1,51 @@
+-- Statcast plate appearance events, flagged so batting stats can be derived from plate_appearance in SQL.
+INSERT INTO event_type (event, is_pa, is_ab, is_on_base, is_strikeout, bases) VALUES
+
+    ('single', 1, 1, 1, 0, 1),
+    ('double', 1, 1, 1, 0, 2),
+    ('triple', 1, 1, 1, 0, 3),
+    ('home_run', 1, 1, 1, 0, 4),
+
+    ('walk', 1, 0, 1, 0, 0),
+    ('intent_walk', 1, 0, 1, 0, 0),
+    ('hit_by_pitch', 1, 0, 1, 0, 0),
+
+    ('strikeout', 1, 1, 0, 1, 0),
+    ('strikeout_double_play', 1, 1, 0, 1, 0),
+
+    ('field_out', 1, 1, 0, 0, 0),
+    ('force_out', 1, 1, 0, 0, 0),
+    ('grounded_into_double_play', 1, 1, 0, 0, 0),
+    ('double_play', 1, 1, 0, 0, 0),
+    ('triple_play', 1, 1, 0, 0, 0),
+    ('fielders_choice', 1, 1, 0, 0, 0),
+    ('fielders_choice_out', 1, 1, 0, 0, 0),
+    ('field_error', 1, 1, 0, 0, 0),
+    ('sac_bunt_double_play', 1, 1, 0, 0, 0),
+
+    ('sac_fly', 1, 0, 0, 0, 0),
+    ('sac_bunt', 1, 0, 0, 0, 0),
+    ('sac_fly_double_play', 1, 0, 0, 0, 0),
+    ('catcher_interf', 1, 0, 0, 0, 0),
+
+    ('truncated_pa', 0, 0, 0, 0, 0),
+    ('caught_stealing_2b', 0, 0, 0, 0, 0),
+    ('caught_stealing_3b', 0, 0, 0, 0, 0),
+    ('caught_stealing_home', 0, 0, 0, 0, 0),
+    ('pickoff_1b', 0, 0, 0, 0, 0),
+    ('pickoff_2b', 0, 0, 0, 0, 0),
+    ('pickoff_3b', 0, 0, 0, 0, 0),
+    ('pickoff_caught_stealing_2b', 0, 0, 0, 0, 0),
+    ('pickoff_caught_stealing_3b', 0, 0, 0, 0, 0),
+    ('pickoff_caught_stealing_home', 0, 0, 0, 0, 0),
+    ('stolen_base_2b', 0, 0, 0, 0, 0),
+    ('stolen_base_3b', 0, 0, 0, 0, 0),
+    ('stolen_base_home', 0, 0, 0, 0, 0),
+    ('wild_pitch', 0, 0, 0, 0, 0),
+    ('passed_ball', 0, 0, 0, 0, 0),
+    ('balk', 0, 0, 0, 0, 0),
+    ('other_advance', 0, 0, 0, 0, 0),
+    ('runner_double_play', 0, 0, 0, 0, 0),
+    ('other_out', 0, 0, 0, 0, 0),
+    ('game_advisory', 0, 0, 0, 0, 0),
+    ('ejection', 0, 0, 0, 0, 0);

@@ -157,7 +157,8 @@ export const validateStep: Step = {
 
         for (const [table, records, stats] of [["batting_game", batting, STAT_COLUMNS.batting], ["pitching_game", pitching, STAT_COLUMNS.pitching]] as const) {
 
-            report.unique(table, records, ["game_pk", "player_id"]);
+            // A player traded during a suspended game can appear for both teams (Danny Jansen, game 746942).
+            report.unique(table, records, ["game_pk", "player_id", "team_id"]);
             report.foreign(table, records, "game_pk", "games", gamePks);
             report.foreign(table, records, "player_id", "players", playerIds);
             report.foreign(table, records, "team_id", "teams", teamIds);

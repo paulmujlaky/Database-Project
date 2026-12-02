@@ -1,5 +1,5 @@
 import type { FileSink } from "bun";
-import { mkdir } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { dirname } from "node:path";
 
 export type Cell = string | number | boolean | null | undefined;
@@ -203,6 +203,9 @@ export class CsvWriter {
     static async open(path: string, columns: string[]): Promise<CsvWriter> {
 
         await mkdir(dirname(path), { recursive: true });
+
+        // Bun's FileSink writes over an existing file without truncating it.
+        await rm(path, { force: true });
 
         return new CsvWriter(path, columns);
 

@@ -334,7 +334,7 @@ function payrollRows(page: SpotracPage, teams: TeamResolver): Row[] {
 export const spotracStep: Step = {
 
     name: "spotrac",
-    description: "Player contracts and team payrolls from hand-saved Spotrac pages in data/spotrac/raw",
+    description: "Player contracts and team payrolls from hand-saved Spotrac pages in data/raw/spotrac",
 
     run: async () => {
 
