@@ -8,4 +8,3 @@ source db/metric.sql
 source db/audit.sql
 source db/views.sql
 source db/load.sql
-source db/demo.sql

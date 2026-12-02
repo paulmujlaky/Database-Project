@@ -108,18 +108,10 @@ LOAD DATA LOCAL INFILE 'data/clean/contracts.csv' INTO TABLE contract
 
 SHOW WARNINGS;
 
-SELECT 'team' AS loaded, COUNT(*) AS row_count FROM team
-    UNION ALL SELECT 'player', COUNT(*) FROM player
-    UNION ALL SELECT 'player_id_map', COUNT(*) FROM player_id_map
-    UNION ALL SELECT 'roster', COUNT(*) FROM roster
-    UNION ALL SELECT 'game', COUNT(*) FROM game
-    UNION ALL SELECT 'team_game', COUNT(*) FROM team_game
-    UNION ALL SELECT 'line_score', COUNT(*) FROM line_score
-    UNION ALL SELECT 'event_type', COUNT(*) FROM event_type
-    UNION ALL SELECT 'pitch_type', COUNT(*) FROM pitch_type
-    UNION ALL SELECT 'plate_appearance', COUNT(*) FROM plate_appearance
-    UNION ALL SELECT 'pitch', COUNT(*) FROM pitch
-    UNION ALL SELECT 'batting_game', COUNT(*) FROM batting_game
-    UNION ALL SELECT 'pitching_game', COUNT(*) FROM pitching_game
-    UNION ALL SELECT 'team_payroll', COUNT(*) FROM team_payroll
-    UNION ALL SELECT 'contract', COUNT(*) FROM contract;
+SELECT CONCAT(
+    FORMAT((SELECT COUNT(*) FROM team), 0), ' teams, ',
+    FORMAT((SELECT COUNT(*) FROM player), 0), ' players, ',
+    FORMAT((SELECT COUNT(*) FROM game), 0), ' games, ',
+    FORMAT((SELECT COUNT(*) FROM plate_appearance), 0), ' plate appearances, ',
+    FORMAT((SELECT COUNT(*) FROM pitch), 0), ' pitches, ',
+    FORMAT((SELECT COUNT(*) FROM contract), 0), ' contracts') AS summary;

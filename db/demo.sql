@@ -1,3 +1,5 @@
+USE baseball;
+
 SET @season = (SELECT MAX(season) FROM game);
 
 SELECT CONCAT(first_name, ' ', last_name) AS ops_leader, season, pa, hr, avg, obp, slg, ops FROM batting_leaderboard
