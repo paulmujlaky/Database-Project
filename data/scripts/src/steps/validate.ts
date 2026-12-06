@@ -111,6 +111,7 @@ export const validateStep: Step = {
         const teamTotals = await load("team_game_totals.csv");
         const contracts = await load("contracts.csv");
         const payrolls = await load("team_payrolls.csv");
+        const war = await load("player_war.csv");
 
         const teamIds = keySet(teams, "team_id");
         const gamePks = keySet(games, "game_pk");
@@ -200,6 +201,9 @@ export const validateStep: Step = {
         report.foreign("contracts", contracts, "player_id", "players", playerIds);
         report.unique("team_payrolls", payrolls, ["season", "team_id"]);
         report.foreign("team_payrolls", payrolls, "team_id", "teams", teamIds);
+
+        report.unique("player_war", war, ["player_id", "season"]);
+        report.foreign("player_war", war, "player_id", "players", playerIds);
 
         console.log(report.failures === 0 ? "\n  all checks passed" : `\n  ${report.failures} checks failed`);
 

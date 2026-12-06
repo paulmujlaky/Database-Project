@@ -108,10 +108,17 @@ LOAD DATA LOCAL INFILE 'data/clean/contracts.csv' INTO TABLE contract
 
 SHOW WARNINGS;
 
+LOAD DATA LOCAL INFILE 'data/clean/player_war.csv' INTO TABLE player_war
+    FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
+    IGNORE 1 LINES;
+
+SHOW WARNINGS;
+
 SELECT CONCAT(
     FORMAT((SELECT COUNT(*) FROM team), 0), ' teams, ',
     FORMAT((SELECT COUNT(*) FROM player), 0), ' players, ',
     FORMAT((SELECT COUNT(*) FROM game), 0), ' games, ',
     FORMAT((SELECT COUNT(*) FROM plate_appearance), 0), ' plate appearances, ',
     FORMAT((SELECT COUNT(*) FROM pitch), 0), ' pitches, ',
-    FORMAT((SELECT COUNT(*) FROM contract), 0), ' contracts') AS summary;
+    FORMAT((SELECT COUNT(*) FROM contract), 0), ' contracts, ',
+    FORMAT((SELECT COUNT(*) FROM player_war), 0), ' player WAR seasons') AS summary;

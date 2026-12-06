@@ -6,9 +6,10 @@ import { statcastStep } from "./steps/statcast";
 import type { Step } from "./steps/step";
 import { teamsStep } from "./steps/teams";
 import { validateStep } from "./steps/validate";
+import { warStep } from "./steps/war";
 
 // Order matters: each step reads the CSVs written by the steps before it.
-const STEPS: Step[] = [teamsStep, gamesStep, statcastStep, retrosheetStep, spotracStep, playersStep, validateStep];
+const STEPS: Step[] = [teamsStep, gamesStep, statcastStep, retrosheetStep, spotracStep, playersStep, warStep, validateStep];
 
 function selectSteps(names: string[]): Step[] {
 
