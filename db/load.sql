@@ -24,9 +24,11 @@ LOAD DATA LOCAL INFILE 'data/clean/rosters.csv' INTO TABLE roster
 
 SHOW WARNINGS;
 
+-- season and scores stay in the CSV for validation; the schema derives them from game_date and team_game.
 LOAD DATA LOCAL INFILE 'data/clean/games.csv' INTO TABLE game
     FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
-    IGNORE 1 LINES;
+    IGNORE 1 LINES
+    (game_pk, game_date, @season, game_type, doubleheader_game, home_team_id, away_team_id, @home_score, @away_score);
 
 SHOW WARNINGS;
 
@@ -102,11 +104,46 @@ LOAD DATA LOCAL INFILE 'data/clean/team_payrolls.csv' INTO TABLE team_payroll
 
 SHOW WARNINGS;
 
-LOAD DATA LOCAL INFILE 'data/clean/contracts.csv' INTO TABLE contract
+CREATE TEMPORARY TABLE contract_staging (
+
+    season SMALLINT UNSIGNED,
+    team_id INT,
+    player_id INT,
+    spotrac_name VARCHAR(60) COLLATE utf8mb4_0900_as_cs,
+    entry TINYINT UNSIGNED,
+
+    roster_status VARCHAR(14),
+    note VARCHAR(100),
+    position VARCHAR(10),
+    service_years TINYINT UNSIGNED,
+    service_days TINYINT UNSIGNED,
+    minor_options TINYINT UNSIGNED,
+    contract_status VARCHAR(40),
+
+    payroll_salary INT,
+    payroll_salary_adjusted INT,
+    base_salary INT,
+    signing_bonus INT
+
+);
+
+LOAD DATA LOCAL INFILE 'data/clean/contracts.csv' INTO TABLE contract_staging
     FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
     IGNORE 1 LINES;
 
 SHOW WARNINGS;
+
+-- A name's extra rows (e.g. dead money) often leave these blank, so MAX keeps the filled-in value.
+INSERT INTO payroll_player (season, team_id, spotrac_name, player_id, service_years, service_days, minor_options, contract_status)
+    SELECT season, team_id, spotrac_name, MAX(player_id), MAX(service_years), MAX(service_days), MAX(minor_options), MAX(contract_status)
+    FROM contract_staging
+    GROUP BY season, team_id, spotrac_name;
+
+INSERT INTO contract (season, team_id, spotrac_name, entry, roster_status, note, position, payroll_salary, payroll_salary_adjusted, base_salary, signing_bonus)
+    SELECT season, team_id, spotrac_name, entry, roster_status, note, position, payroll_salary, payroll_salary_adjusted, base_salary, signing_bonus
+    FROM contract_staging;
+
+DROP TEMPORARY TABLE contract_staging;
 
 LOAD DATA LOCAL INFILE 'data/clean/player_war.csv' INTO TABLE player_war
     FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'

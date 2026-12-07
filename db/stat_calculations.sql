@@ -89,7 +89,7 @@ AND s.annual_payroll > 0;
 CREATE OR REPLACE VIEW bvm_batting_teams AS
 
 SELECT DISTINCT b.player_id,
-                g.season,
+                YEAR(g.game_date) AS season,
                 t.team_id,
                 t.abbreviation
 FROM batting_game b

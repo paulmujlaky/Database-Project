@@ -1,6 +1,6 @@
 USE baseball;
 
-SET @season = (SELECT MAX(season) FROM game);
+SET @season = (SELECT MAX(YEAR(game_date)) FROM game);
 
 SELECT CONCAT(first_name, ' ', last_name) AS ops_leader, season, pa, hr, avg, obp, slg, ops FROM batting_leaderboard
     WHERE season = @season
@@ -13,7 +13,8 @@ SELECT CONCAT(p.first_name, ' ', p.last_name) AS player, s.season, t.abbreviatio
     JOIN player p ON p.player_id = s.player_id
     JOIN roster r ON r.player_id = s.player_id AND r.season = s.season
     JOIN team t ON t.team_id = r.team_id
-    LEFT JOIN contract c ON c.player_id = s.player_id AND c.season = s.season AND c.team_id = r.team_id
+    LEFT JOIN payroll_player pp ON pp.player_id = s.player_id AND pp.season = s.season AND pp.team_id = r.team_id
+    LEFT JOIN contract c ON c.season = pp.season AND c.team_id = pp.team_id AND c.spotrac_name = pp.spotrac_name
     WHERE s.player_id = @player
     ORDER BY s.season;
 

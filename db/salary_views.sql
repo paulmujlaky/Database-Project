@@ -6,10 +6,10 @@ USE baseball;
 -- aggregate adjusted payroll by player and season
 CREATE OR REPLACE VIEW bvm_salary_season AS
 
-SELECT player_id, season,
+SELECT pp.player_id, c.season,
        COUNT(*) AS contract_entries,
        COUNT(payroll_salary_adjusted) AS known_payroll_entries,
-       COUNT(DISTINCT team_id) AS contract_teams,
+       COUNT(DISTINCT c.team_id) AS contract_teams,
 
        CASE
            WHEN COUNT(*) = COUNT(payroll_salary_adjusted)
@@ -36,6 +36,10 @@ SELECT player_id, season,
            ELSE 'unknown'
        END AS pay_class
 
-FROM contract
-WHERE player_id IS NOT NULL
-GROUP BY player_id, season;
+FROM contract c
+JOIN payroll_player pp
+    ON pp.season = c.season
+    AND pp.team_id = c.team_id
+    AND pp.spotrac_name = c.spotrac_name
+WHERE pp.player_id IS NOT NULL
+GROUP BY pp.player_id, c.season;

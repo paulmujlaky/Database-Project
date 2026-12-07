@@ -66,13 +66,10 @@ CREATE TABLE game (
 
     game_pk INT,
     game_date DATE NOT NULL,
-    season SMALLINT UNSIGNED NOT NULL,
     game_type CHAR(1) NOT NULL,
     doubleheader_game TINYINT UNSIGNED NOT NULL,
     home_team_id INT NOT NULL,
     away_team_id INT NOT NULL,
-    home_score TINYINT UNSIGNED NOT NULL,
-    away_score TINYINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (game_pk),
 
@@ -308,22 +305,37 @@ CREATE TABLE team_payroll (
 
 );
 
--- player_id is NULL when a Spotrac name could not be matched, so the key uses the name instead.
+-- One row per name on a team's Spotrac page; player_id is NULL when the name could not be matched, so the key uses the name.
+CREATE TABLE payroll_player (
+
+    season SMALLINT UNSIGNED,
+    team_id INT,
+    spotrac_name VARCHAR(60) COLLATE utf8mb4_0900_as_cs, -- Spotrac lists different players whose names differ only by accents
+    player_id INT,
+
+    service_years TINYINT UNSIGNED,
+    service_days TINYINT UNSIGNED,
+    minor_options TINYINT UNSIGNED,
+    contract_status VARCHAR(40),
+
+    PRIMARY KEY (season, team_id, spotrac_name),
+
+    FOREIGN KEY (team_id) REFERENCES team (team_id),
+    FOREIGN KEY (player_id) REFERENCES player (player_id)
+
+);
+
+-- entry numbers a name's rows on one page, e.g. an active salary plus dead money from an earlier deal.
 CREATE TABLE contract (
 
     season SMALLINT UNSIGNED,
     team_id INT,
-    player_id INT,
-    spotrac_name VARCHAR(60) COLLATE utf8mb4_0900_as_cs, -- Spotrac lists different players whose names differ only by accents
+    spotrac_name VARCHAR(60) COLLATE utf8mb4_0900_as_cs,
     entry TINYINT UNSIGNED,
 
     roster_status VARCHAR(14) NOT NULL,
     note VARCHAR(100),
     position VARCHAR(10),
-    service_years TINYINT UNSIGNED,
-    service_days TINYINT UNSIGNED,
-    minor_options TINYINT UNSIGNED,
-    contract_status VARCHAR(40),
 
     payroll_salary INT,
     payroll_salary_adjusted INT,
@@ -332,8 +344,7 @@ CREATE TABLE contract (
 
     PRIMARY KEY (season, team_id, spotrac_name, entry),
 
-    FOREIGN KEY (team_id) REFERENCES team (team_id),
-    FOREIGN KEY (player_id) REFERENCES player (player_id),
+    FOREIGN KEY (season, team_id, spotrac_name) REFERENCES payroll_player (season, team_id, spotrac_name),
 
     CHECK (roster_status IN ('active', 'injured', 'personal_leave', 'suspended', 'dead_money', 'retained', 'minor'))
 
