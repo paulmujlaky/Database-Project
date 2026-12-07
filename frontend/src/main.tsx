@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+
 import { Layout } from './components/Layout'
 import { About } from './pages/About'
 import { Admin } from './pages/Admin'
@@ -12,6 +13,7 @@ import { Player } from './pages/Player'
 import { Players } from './pages/Players'
 import { Team } from './pages/Team'
 import { Teams } from './pages/Teams'
+
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(

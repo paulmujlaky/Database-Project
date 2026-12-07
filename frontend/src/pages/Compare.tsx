@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+
 import { request, useApi, type Comparison, type ComparisonDetail, type Filters } from '../api'
 import { PlayerSearch } from '../components/PlayerSearch'
+
 import { fixed, fullName, money, ops } from '../format'
 
 type Best = 'high' | 'low'
@@ -168,7 +170,7 @@ export function Compare() {
 
 						{editing === 'rename' ? (<NameForm initial={selected.name} submit={rename} cancel={() => setEditing(null)} />) : (<h1 className="font-display text-[56px] leading-[.95] font-bold">{selected.name}</h1>)}
 
-						<div className="flex flex-wrap gap-2">
+						<div className="flex flex-wrap items-start gap-2">
 
 							<PlayerSearch placeholder="Add player" onPick={(player) => addPlayer(player.player_id)} className="w-56" />
 							<button type="button" onClick={() => setEditing('rename')} className="seg min-h-11">Rename</button>
@@ -194,8 +196,12 @@ export function Compare() {
 
 											<th key={player.player_id} scope="col" className="border-l border-field-line bg-field p-3 font-display text-xl font-bold text-white">
 
-												<Link to={`/players/${player.player_id}`} className="text-white hover:text-amber-light">{fullName(player)}</Link>
-												<button type="button" aria-label={`Remove ${fullName(player)}`} onClick={() => removePlayer(player.player_id)} className="ml-2 cursor-pointer text-base text-board-muted hover:text-white">×</button>
+												<div className="flex items-center justify-center gap-2">
+
+													<Link to={`/players/${player.player_id}`} className="text-white hover:text-amber-light">{fullName(player)}</Link>
+													<button type="button" aria-label={`Remove ${fullName(player)}`} onClick={() => removePlayer(player.player_id)} className="flex size-6 cursor-pointer items-center justify-center text-board-muted hover:text-white"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.6" /></svg></button>
+
+												</div>
 
 											</th>
 

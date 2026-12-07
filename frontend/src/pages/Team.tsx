@@ -1,7 +1,10 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+
 import { useApi, type Filters, type TeamDetail } from '../api'
-import { Tiles } from '../components/Tiles'
 import { fixed, fullName, money, ops } from '../format'
+
+import { Tiles } from '../components/Tiles'
+import { Select } from '../components/Select'
 
 export function Team() {
 
@@ -34,11 +37,7 @@ export function Team() {
 
 				</div>
 
-				<select aria-label="Season" value={season} onChange={(event) => setParams({ season: event.target.value })} className="seg font-mono">
-
-					{filters?.seasons.map((value) => (<option key={value}>{value}</option>))}
-
-				</select>
+				<Select label="Season" value={String(season)} onChange={(value) => setParams({ season: value })} className="font-mono" options={(filters?.seasons ?? []).map((value) => ({ value: String(value), label: String(value) }))} />
 
 			</div>
 

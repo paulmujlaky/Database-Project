@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import { useApi, type GameSummary } from '../api'
 
 export const gameTypes: Record<string, string> = {

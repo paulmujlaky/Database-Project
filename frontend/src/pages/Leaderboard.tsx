@@ -1,8 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import { useApi, type Filters, type LeaderRow } from '../api'
-import { Segmented } from '../components/Segmented'
 import { fixed, fullName, money, ops, signed } from '../format'
+
+import { Segmented } from '../components/Segmented'
+import { PositionPicker } from '../components/PositionPicker'
+import { Select } from '../components/Select'
 
 type SortKey = 'name' | 'teams' | 'position' | 'annual_payroll' | 'ops' | 'runs_above_average' | 'bvm'
 
@@ -99,25 +103,9 @@ export function Leaderboard() {
 
 				<div className="flex flex-wrap items-center gap-3">
 
-					<select aria-label="Season" value={season} onChange={(event) => filter(setSeason)(event.target.value)} className="seg font-mono">
-
-						{filters?.seasons.map((value) => (<option key={value}>{value}</option>))}
-
-					</select>
-
-					<select aria-label="Team" value={team} onChange={(event) => filter(setTeam)(event.target.value)} className="seg">
-
-						<option value="">All teams</option>
-						{filters?.teams.map((value) => (<option key={value.team_id} value={value.team_id}>{value.abbreviation}</option>))}
-
-					</select>
-
-					<select aria-label="Position" value={position} onChange={(event) => filter(setPosition)(event.target.value)} className="seg">
-
-						<option value="">All positions</option>
-						{filters?.positions.map((value) => (<option key={value}>{value}</option>))}
-
-					</select>
+					<Select label="Season" value={season} onChange={filter(setSeason)} className="font-mono" options={(filters?.seasons ?? []).map((value) => ({ value: String(value), label: String(value) }))} />
+					<Select label="Team" value={team} onChange={filter(setTeam)} className="min-w-36" options={[{ value: '', label: 'All teams' }, ...(filters?.teams ?? []).map((value) => ({ value: String(value.team_id), label: value.abbreviation }))]} />
+					<PositionPicker positions={filters?.positions ?? []} value={position} onChange={filter(setPosition)} />
 
 				</div>
 

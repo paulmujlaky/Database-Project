@@ -5,7 +5,7 @@ const steps = [
 
 	{ title: 'Runs created', text: 'Season totals from box scores.' },
 	{ title: 'League baseline', text: 'What an average hitter makes of the same chances.' },
-	{ title: 'Per million', text: 'Divided by adjusted payroll. Compare within a pay class.' }
+	{ title: 'Per million', text: 'Divided by adjusted payroll.' }
 
 ]
 

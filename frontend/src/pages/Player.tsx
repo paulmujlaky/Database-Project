@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+
 import { request, useApi, type Comparison, type Player as PlayerData } from '../api'
-import { Tiles } from '../components/Tiles'
 import { fixed, fullName, money, ops, payClass, signed } from '../format'
+
+import { Tiles } from '../components/Tiles'
+import { Select } from '../components/Select'
 
 function AddToComparison({ playerId }: { playerId: number }) {
 
@@ -53,11 +56,7 @@ function AddToComparison({ playerId }: { playerId: number }) {
 
 			{message && (<Link to={`/compare?id=${comparisonId}`} className="text-sm text-muted">{message}</Link>)}
 
-			<select aria-label="Comparison" value={comparisonId} onChange={(event) => choose(event.target.value)} className="seg">
-
-				{comparisons.map((comparison) => (<option key={comparison.comparison_id} value={comparison.comparison_id}>{comparison.name}</option>))}
-
-			</select>
+			<Select label="Comparison" value={String(comparisonId)} onChange={choose} options={comparisons.map((comparison) => ({ value: String(comparison.comparison_id), label: comparison.name }))} />
 
 			<button type="button" onClick={add} className="seg border-ink font-semibold">Add to comparison</button>
 

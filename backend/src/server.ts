@@ -1,6 +1,6 @@
 import { SQL } from 'bun'
 
-const sql = new SQL(process.env.DATABASE_URL ?? 'mysql://root@127.0.0.1:3306/baseball')
+const sql = new SQL(process.env.DATABASE_URL ?? `mysql://root:${process.env.SQL_PASS}@127.0.0.1:3306/baseball`)
 
 const port = Number(process.env.PORT ?? 3001)
 

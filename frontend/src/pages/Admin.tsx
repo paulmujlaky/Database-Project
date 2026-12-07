@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+
 import { request, useApi, type AuditEntry, type Metric } from '../api'
+
 import { Header } from '../components/Layout'
+import { Select } from '../components/Select'
 
 interface Draft {
 
@@ -54,12 +57,7 @@ function AuditLog({ version }: { version: number }) {
 
 				<h2 className="font-display text-[40px] font-bold">Audit log</h2>
 
-				<select aria-label="Table" value={table} onChange={(event) => setTable(event.target.value)} className="seg">
-
-					<option value="">All tables</option>
-					{tables.map((name) => (<option key={name}>{name}</option>))}
-
-				</select>
+				<Select label="Table" value={table} onChange={setTable} options={[{ value: '', label: 'All tables' }, ...tables.map((name) => ({ value: name, label: name }))]} className="min-w-44" />
 
 			</div>
 
@@ -232,12 +230,7 @@ export function Admin() {
 
 					</div>
 
-					<select aria-label="Metric" value={selectedId ?? ''} onChange={(event) => select(Number(event.target.value))} className="field font-mono font-semibold">
-
-						{selectedId === 0 && (<option value={0}>New metric</option>)}
-						{metrics?.map((metric) => (<option key={metric.metric_id} value={metric.metric_id}>{metric.name} v{metric.version}</option>))}
-
-					</select>
+					<Select label="Metric" variant="field" value={String(selectedId ?? '')} onChange={(value) => select(Number(value))} className="font-mono font-semibold" options={[...(selectedId === 0 ? [{ value: '0', label: 'New metric' }] : []), ...(metrics ?? []).map((metric) => ({ value: String(metric.metric_id), label: `${metric.name} v${metric.version}` }))]} />
 
 					<form onSubmit={save} className="flex flex-col gap-4 border border-line bg-white p-[22px]">
 
@@ -265,7 +258,7 @@ export function Admin() {
 
 									<input required aria-label="Component" maxLength={50} value={row.component} onChange={(event) => updateComponent(index, 'component', event.target.value)} className="field flex-1 font-mono text-sm" />
 									<input required aria-label="Weight" type="number" min={-1} max={1} step={0.0001} value={row.weight} onChange={(event) => updateComponent(index, 'weight', event.target.value)} className="field w-28 text-right font-mono" />
-									<button type="button" aria-label="Remove component" onClick={() => setDraft({ ...draft, components: draft.components.filter((_, position) => position !== index) })} className="seg min-h-11 px-3.5">×</button>
+									<button type="button" aria-label="Remove component" onClick={() => setDraft({ ...draft, components: draft.components.filter((_, position) => position !== index) })} className="seg flex items-center justify-center px-3.5"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" strokeWidth="1.6" /></svg></button>
 
 								</div>
 

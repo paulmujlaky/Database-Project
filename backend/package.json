@@ -1,20 +1,13 @@
 {
-
 	"name": "bvm-backend",
 	"private": true,
 	"type": "module",
-
 	"scripts": {
-
 		"dev": "bun --watch src/server.ts",
 		"start": "bun src/server.ts"
-
 	},
-
 	"devDependencies": {
-
-		"@types/bun": "latest"
-
+		"@types/bun": "latest",
+		"@types/node": "^26.6.11"
 	}
-
 }
