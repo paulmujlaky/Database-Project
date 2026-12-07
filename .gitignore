@@ -1,3 +1,6 @@
 /data/*
 !/data/scripts/
 /data/scripts/node_modules/
+node_modules/
+/frontend/dist/
+AGENTS.md
