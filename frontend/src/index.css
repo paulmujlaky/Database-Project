@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+@theme {
+
+	--color-ground: #EEF1EE;
+	--color-line: #C6CEC9;
+	--color-rule: #DDE3DF;
+	--color-ink: #13201B;
+	--color-muted: #4D5A54;
+
+	--color-field: #123B2E;
+	--color-field-dark: #0B2A20;
+	--color-field-line: #2C5747;
+	--color-head: #D7E2DC;
+	--color-nav: #C9D6CF;
+	--color-board-muted: #9FB7AC;
+
+	--color-amber: #E8783A;
+	--color-amber-light: #F2A06B;
+	--color-accent: #B4501A;
+	--color-cream: #F6F1EA;
+
+	--font-display: 'Barlow Condensed', sans-serif;
+	--font-sans: Barlow, system-ui, sans-serif;
+	--font-mono: 'IBM Plex Mono', monospace;
+
+}
+
+@layer base {
+
+	body {
+
+		background: var(--color-ground);
+		color: var(--color-ink);
+		font-size: 15px;
+
+	}
+
+	a:hover {
+
+		color: var(--color-accent);
+
+	}
+
+}
+
+@layer components {
+
+	.seg {
+
+		min-height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--color-line);
+		background: white;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+
+	}
+
+	.seg:disabled {
+
+		opacity: .5;
+		cursor: default;
+
+	}
+
+	.seg-on {
+
+		background: var(--color-field);
+		border-color: var(--color-field);
+		color: white;
+
+	}
+
+	.field {
+
+		width: 100%;
+		padding: 10px 12px;
+		border: 1px solid var(--color-line);
+		background: white;
+
+	}
+
+	.panel {
+
+		background: white;
+		border: 1px solid var(--color-line);
+		overflow-x: auto;
+
+	}
+
+	.th {
+
+		padding: 10px 12px;
+		background: var(--color-field);
+		color: var(--color-head);
+		font: 600 13px var(--font-display);
+		letter-spacing: .5px;
+		text-transform: uppercase;
+		text-align: right;
+		white-space: nowrap;
+
+	}
+
+	.td {
+
+		padding: 12px;
+		border-bottom: 1px solid var(--color-rule);
+		text-align: right;
+		font-family: var(--font-mono);
+		font-size: 14px;
+
+	}
+
+	.th-bvm {
+
+		background: var(--color-field-dark);
+		color: var(--color-amber-light);
+		width: 110px;
+
+	}
+
+	.td-bvm {
+
+		background: var(--color-cream);
+		font-weight: 600;
+		font-size: 16px;
+
+	}
+
+	.label {
+
+		font: 600 14px var(--font-display);
+		color: var(--color-muted);
+
+	}
+
+}

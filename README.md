@@ -73,6 +73,19 @@ mysql -h 127.0.0.1 -P 3306 -u root -p -t baseball < db/stat_demo.sql
 
 Use the full MySQL client path if needed.
 
+## Web app
+
+A Bun API in `backend/` and a React client in `frontend/`. Requires Bun and the `baseball` database running locally.
+
+```sh
+bun install
+bun run dev
+```
+
+Open http://localhost:5173. The API runs on port 3001 and connects to `mysql://root@127.0.0.1:3306/baseball`; set `DATABASE_URL` to change it.
+
+Comparisons (Compare page) and metric versions (Admin, linked from About) are the only editable data. Every change is recorded in `audit_log` by triggers and shown on the Admin page.
+
 ## Attribution
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".
