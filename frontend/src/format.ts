@@ -18,7 +18,7 @@ export function money(value: Numeric) {
 
 export function fixed(value: Numeric, digits = 2) {
 
-	return value === null ? dash : Number(value).toFixed(digits)
+	return value === null ? dash : Number(value).toFixed(digits).replace('-', '−')
 
 }
 
