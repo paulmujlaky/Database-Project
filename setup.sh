@@ -5,6 +5,7 @@
     db/tables.sql \
     db/event_types.sql \
     db/metric.sql \
+    db/comparison.sql \
     db/audit.sql \
     db/views.sql \
     db/salary_views.sql \

@@ -46,5 +46,23 @@ DELETE FROM metric_component
 INSERT INTO metric (name, version, description)
     VALUES ('Demo Value', 2, 'Second version of the same metric');
 
+INSERT INTO comparison (name)
+    VALUES ('Sluggers');
+
+SET @comparison = LAST_INSERT_ID();
+
+INSERT INTO comparison_player (comparison_id, player_id)
+    SELECT @comparison, player_id FROM batting_leaderboard
+    WHERE season = @season
+    ORDER BY hr DESC
+    LIMIT 2;
+
+UPDATE comparison
+    SET name = 'Top sluggers'
+    WHERE comparison_id = @comparison;
+
+DELETE FROM comparison
+    WHERE comparison_id = @comparison;
+
 SELECT table_name AS audited_table, action, row_key, old_value, new_value FROM audit_log
     ORDER BY audit_id;

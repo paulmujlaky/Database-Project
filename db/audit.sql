@@ -44,3 +44,33 @@ CREATE TRIGGER metric_component_delete AFTER DELETE ON metric_component
     FOR EACH ROW
     INSERT INTO audit_log (table_name, action, row_key, old_value, changed_by)
         VALUES ('metric_component', 'DELETE', CONCAT(OLD.metric_id, ' ', OLD.component), OLD.weight, USER());
+
+CREATE TRIGGER comparison_insert AFTER INSERT ON comparison
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, new_value, changed_by)
+        VALUES ('comparison', 'INSERT', NEW.comparison_id, NEW.name, USER());
+
+CREATE TRIGGER comparison_update AFTER UPDATE ON comparison
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, old_value, new_value, changed_by)
+        VALUES ('comparison', 'UPDATE', NEW.comparison_id, OLD.name, NEW.name, USER());
+
+CREATE TRIGGER comparison_delete AFTER DELETE ON comparison
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, old_value, changed_by)
+        VALUES ('comparison', 'DELETE', OLD.comparison_id, OLD.name, USER());
+
+CREATE TRIGGER comparison_player_insert AFTER INSERT ON comparison_player
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, new_value, changed_by)
+        VALUES ('comparison_player', 'INSERT', CONCAT(NEW.comparison_id, ' ', NEW.player_id), NEW.player_id, USER());
+
+CREATE TRIGGER comparison_player_update AFTER UPDATE ON comparison_player
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, old_value, new_value, changed_by)
+        VALUES ('comparison_player', 'UPDATE', CONCAT(NEW.comparison_id, ' ', NEW.player_id), CONCAT(OLD.comparison_id, ' ', OLD.player_id), CONCAT(NEW.comparison_id, ' ', NEW.player_id), USER());
+
+CREATE TRIGGER comparison_player_delete AFTER DELETE ON comparison_player
+    FOR EACH ROW
+    INSERT INTO audit_log (table_name, action, row_key, old_value, changed_by)
+        VALUES ('comparison_player', 'DELETE', CONCAT(OLD.comparison_id, ' ', OLD.player_id), OLD.player_id, USER());
