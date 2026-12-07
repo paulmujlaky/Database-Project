@@ -30,9 +30,7 @@ SELECT season,
        SUM(opportunities) AS league_opportunities,
        SUM(runs_created) AS league_runs_created,
 
-       SUM(runs_created)
-           / NULLIF(SUM(opportunities), 0)
-           AS league_rc_per_opportunity
+       SUM(runs_created) / SUM(opportunities) AS league_rc_per_opportunity
 
 FROM bvm_batting_production
 WHERE opportunities > 0
@@ -71,14 +69,14 @@ SELECT b.player_id,
        1000000.0 * (
            b.runs_created
            - (b.opportunities * l.league_rc_per_opportunity)
-       ) / NULLIF(s.annual_payroll, 0) AS bvm
+       ) / s.annual_payroll AS bvm
 
 FROM bvm_batting_production b
 
 JOIN bvm_league_baseline l
     ON b.season = l.season
 
-JOIN bvm_salary_season s
+JOIN player_salary s
     ON b.player_id = s.player_id
     AND b.season = s.season
 
@@ -99,61 +97,152 @@ JOIN team t
     ON b.team_id = t.team_id
 WHERE g.game_type = 'R';
 
--- combining the BVM calculation with player details and traditional stats
-CREATE OR REPLACE VIEW bvm_leaderboard AS
+-- the views above rescan every game per query, so RefreshBVM() stores their results after each import
+CREATE TABLE bvm_season (
 
-SELECT v.player_id,
-       v.season,
+    player_id INT,
+    season SMALLINT UNSIGNED,
+
+    pay_class VARCHAR(12),
+    service_years TINYINT UNSIGNED,
+    annual_payroll INT UNSIGNED NOT NULL,
+
+    pa SMALLINT UNSIGNED NOT NULL,
+    ab SMALLINT UNSIGNED NOT NULL,
+    h SMALLINT UNSIGNED NOT NULL,
+    bb SMALLINT UNSIGNED NOT NULL,
+    hr SMALLINT UNSIGNED NOT NULL,
+    rbi SMALLINT UNSIGNED NOT NULL,
+    tb SMALLINT UNSIGNED NOT NULL,
+    batting_avg DECIMAL(4, 3),
+    obp DECIMAL(4, 3),
+    slg DECIMAL(4, 3),
+    ops DECIMAL(5, 3),
+
+    opportunities SMALLINT UNSIGNED NOT NULL,
+    runs_created DOUBLE NOT NULL,
+    expected_runs_created DOUBLE NOT NULL,
+    runs_above_average DOUBLE NOT NULL,
+    bvm DOUBLE NOT NULL,
+
+    PRIMARY KEY (player_id, season),
+    INDEX (season, bvm),
+
+    FOREIGN KEY (player_id) REFERENCES player (player_id)
+
+);
+
+-- every team a hitter appeared for, qualified or not
+CREATE TABLE bvm_season_team (
+
+    player_id INT,
+    season SMALLINT UNSIGNED,
+    team_id INT,
+
+    PRIMARY KEY (player_id, season, team_id),
+    INDEX (team_id, season),
+
+    FOREIGN KEY (player_id) REFERENCES player (player_id),
+    FOREIGN KEY (team_id) REFERENCES team (team_id)
+
+);
+
+
+DELIMITER $$
+
+CREATE PROCEDURE RefreshBVM()
+BEGIN
+
+    DELETE FROM bvm_season_team;
+    DELETE FROM bvm_season;
+
+    INSERT INTO bvm_season_team (player_id, season, team_id)
+    SELECT player_id, season, team_id
+    FROM bvm_batting_teams;
+
+    INSERT INTO bvm_season
+    SELECT v.player_id,
+           v.season,
+           v.pay_class,
+           v.service_years,
+           v.annual_payroll,
+           v.pa,
+           v.ab,
+           v.h,
+           v.bb,
+           v.hr,
+           v.rbi,
+           v.tb,
+           b.avg,
+           b.obp,
+           b.slg,
+           b.ops,
+           v.opportunities,
+           v.runs_created,
+           v.expected_runs_created,
+           v.runs_above_average,
+           v.bvm
+    FROM bvm_player_value v
+    JOIN batting_leaderboard b
+        ON v.player_id = b.player_id
+        AND v.season = b.season;
+
+END$$
+
+DELIMITER ;
+
+-- combining the stored BVM results with player details
+CREATE VIEW bvm_leaderboard AS
+
+SELECT s.player_id,
+       s.season,
        p.first_name,
        p.last_name,
        p.primary_position AS position,
        t.teams,
 
-       v.pay_class,
-       v.service_years,
-       v.annual_payroll,
-       v.pa,
-       v.ab,
-       v.h,
-       v.bb,
-       v.hr,
-       v.rbi,
-       v.tb,
-       b.avg AS batting_avg,
-       b.obp,
-       b.slg,
-       b.ops,
+       s.pay_class,
+       s.service_years,
+       s.annual_payroll,
+       s.pa,
+       s.ab,
+       s.h,
+       s.bb,
+       s.hr,
+       s.rbi,
+       s.tb,
+       s.batting_avg,
+       s.obp,
+       s.slg,
+       s.ops,
 
-       v.opportunities,
-       v.runs_created,
-       v.expected_runs_created,
-       v.runs_above_average,
-       v.bvm
+       s.opportunities,
+       s.runs_created,
+       s.expected_runs_created,
+       s.runs_above_average,
+       s.bvm
 
-FROM bvm_player_value v
+FROM bvm_season s
 
 JOIN player p
-    ON v.player_id = p.player_id
-
-JOIN batting_leaderboard b
-    ON v.player_id = b.player_id
-    AND v.season = b.season
+    ON s.player_id = p.player_id
 
 -- combine team associations before joining to avoid duplicate rankings
 LEFT JOIN (
-    SELECT player_id,
-           season,
+    SELECT st.player_id,
+           st.season,
            GROUP_CONCAT(
-               abbreviation ORDER BY abbreviation SEPARATOR '/'
+               t.abbreviation ORDER BY t.abbreviation SEPARATOR '/'
            ) AS teams
-    FROM bvm_batting_teams
-    GROUP BY player_id, season
+    FROM bvm_season_team st
+    JOIN team t
+        ON st.team_id = t.team_id
+    GROUP BY st.player_id, st.season
 ) t
-    ON v.player_id = t.player_id
-    AND v.season = t.season;
+    ON s.player_id = t.player_id
+    AND s.season = t.season;
 
 -- stored procedure for filtering the BVM leaderboard
-DROP PROCEDURE IF EXISTS GetBVMLeaderboard;
 
 DELIMITER $$
 
@@ -182,7 +271,7 @@ BEGIN
         p_team_id IS NULL
         OR EXISTS (
             SELECT 1
-            FROM bvm_batting_teams t
+            FROM bvm_season_team t
             WHERE t.player_id = l.player_id
             AND t.season = l.season
             AND t.team_id = p_team_id
@@ -200,13 +289,6 @@ END$$
 
 DELIMITER ;
 
--- register the first version of our metric without duplicate entries
+-- register the first version of our metric
 INSERT INTO metric (name, version, description)
-SELECT 'BVM', 1,
-       'Batting Value per Million measures estimated runs created above the season average per million dollars of adjusted payroll. Requires at least 100 at-bats and complete positive adjusted payroll.'
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM metric
-    WHERE name = 'BVM'
-    AND version = 1
-);
+VALUES ('BVM', 1, 'Batting Value per Million measures estimated runs created above the season average per million dollars of adjusted payroll. Requires at least 100 at-bats and complete positive adjusted payroll.');

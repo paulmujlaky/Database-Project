@@ -87,20 +87,27 @@ async function player(request: Request) {
 	}
 
 	const seasons = await sql`
-		SELECT r.season, r.teams, r.team_id, b.pa, b.hr, b.ops, l.runs_above_average, s.annual_payroll, s.pay_class, w.war, l.bvm
+		SELECT r.season, r.teams, r.team_id, l.runs_above_average, s.annual_payroll, s.pay_class, w.war, l.bvm
 		FROM (
 			SELECT r.season, MAX(r.team_id) AS team_id, GROUP_CONCAT(DISTINCT t.abbreviation ORDER BY t.abbreviation SEPARATOR '/') AS teams
 			FROM roster r JOIN team t USING (team_id)
 			WHERE r.player_id = ${id}
 			GROUP BY r.season
 		) r
-		LEFT JOIN batting_leaderboard b ON b.player_id = ${id} AND b.season = r.season
-		LEFT JOIN bvm_leaderboard l ON l.player_id = ${id} AND l.season = r.season
-		LEFT JOIN bvm_salary_season s ON s.player_id = ${id} AND s.season = r.season
+		LEFT JOIN bvm_season l ON l.player_id = ${id} AND l.season = r.season
+		LEFT JOIN (SELECT * FROM player_salary WHERE player_id = ${id}) s ON s.season = r.season
 		LEFT JOIN player_war w ON w.player_id = ${id} AND w.season = r.season
 		ORDER BY r.season`
 
-	return Response.json({ ...bio, seasons })
+	// Joined to the query above, the season-totals view loses its player filter and scans every game.
+	const batting = await sql`SELECT season, pa, hr, ops FROM batting_leaderboard WHERE player_id = ${id}`
+
+	return Response.json({
+
+		...bio,
+		seasons: seasons.map((row: { season: number }) => ({ pa: null, hr: null, ops: null, ...row, ...batting.find((line: { season: number }) => line.season === row.season) }))
+
+	})
 
 }
 
@@ -129,7 +136,7 @@ async function team(request: Request) {
 	const hitters = await sql`
 		SELECT l.player_id, l.first_name, l.last_name, l.position, l.annual_payroll, l.ops, l.bvm
 		FROM bvm_leaderboard l
-		JOIN bvm_batting_teams t ON t.player_id = l.player_id AND t.season = l.season
+		JOIN bvm_season_team t ON t.player_id = l.player_id AND t.season = l.season
 		WHERE t.team_id = ${id} AND l.season = ${season}
 		ORDER BY l.bvm DESC`
 

@@ -5,18 +5,18 @@ USE baseball;
 
 -- verifying all calculated columns
 SELECT *
-FROM bvm_salary_season
+FROM player_salary
 ORDER BY season, player_id
 LIMIT 10;
 
 SELECT season, COUNT(*) AS PlayerSalaryRecords
-FROM bvm_salary_season
+FROM player_salary
 GROUP BY season
 ORDER BY season;
 
 -- verify derek hill salary
 SELECT p.first_name, p.last_name, s.*
-FROM bvm_salary_season s
+FROM player_salary s
 JOIN player p
     ON s.player_id = p.player_id
 WHERE s.player_id = 656537
@@ -26,7 +26,7 @@ AND s.season = 2024;
 SELECT b.season,
        COUNT(*) AS QualifiedHittersWithSalary
 FROM batting_season b
-JOIN bvm_salary_season s
+JOIN player_salary s
     ON b.player_id = s.player_id
     AND b.season = s.season
 WHERE b.ab >= 100

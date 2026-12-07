@@ -11,23 +11,6 @@ CREATE TABLE player_war (
 
 );
 
--- Traded players have a row on each team's page, so pay is summed across teams.
-CREATE VIEW player_salary AS
-    SELECT pp.player_id, c.season, SUM(c.payroll_salary) AS salary, MAX(pp.service_years) AS service_years,
-        -- Spotrac's status beats service years: it catches Super Two arbitration and veterans signed from abroad.
-        CASE
-            WHEN MAX(contract_status = 'Veteran') = 1 THEN 'veteran'
-            WHEN MAX(contract_status LIKE 'arb%') = 1 THEN 'arbitration'
-            WHEN MAX(contract_status LIKE 'pre-arb%') = 1 THEN 'pre-arb'
-            WHEN MAX(service_years) >= 6 THEN 'veteran'
-            WHEN MAX(service_years) >= 3 THEN 'arbitration'
-            WHEN MAX(service_years) IS NOT NULL THEN 'pre-arb'
-        END AS pay_class
-    FROM contract c
-    JOIN payroll_player pp ON pp.season = c.season AND pp.team_id = c.team_id AND pp.spotrac_name = c.spotrac_name
-    WHERE pp.player_id IS NOT NULL
-    GROUP BY pp.player_id, c.season;
-
 -- Only 6+ service years: younger players' pay is set by the CBA, not the open market.
 CREATE VIEW war_price AS
     SELECT w.season, SUM(s.salary) / SUM(w.war) AS dollars_per_war

@@ -151,6 +151,8 @@ LOAD DATA LOCAL INFILE 'data/clean/player_war.csv' INTO TABLE player_war
 
 SHOW WARNINGS;
 
+CALL RefreshBVM();
+
 SELECT CONCAT(
     FORMAT((SELECT COUNT(*) FROM team), 0), ' teams, ',
     FORMAT((SELECT COUNT(*) FROM player), 0), ' players, ',
