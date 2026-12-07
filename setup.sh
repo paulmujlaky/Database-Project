@@ -7,6 +7,8 @@
     db/metric.sql \
     db/audit.sql \
     db/views.sql \
+    db/salary_views.sql \
+    db/stat_calculations.sql \
     db/war_value.sql \
     db/load.sql
 } | mysql -u root -p -t --local-infile=1
