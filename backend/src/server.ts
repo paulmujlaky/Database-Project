@@ -1,6 +1,10 @@
 import { SQL } from 'bun'
 
-const sql = new SQL(process.env.DATABASE_URL ?? `mysql://root:${process.env.SQL_PASS}@127.0.0.1:3306/baseball`)
+const sql = new SQL(process.env.DATABASE_URL ?? `mysql://root:${process.env.SQL_PASS}@127.0.0.1:3306/baseball`, {
+
+	allowPublicKeyRetrieval: true, 	// MySQL 8's caching_sha2_password needs the server's RSA key on a non-TLS connection (local dev).
+
+})
 
 const port = Number(process.env.PORT ?? 3001)
 
